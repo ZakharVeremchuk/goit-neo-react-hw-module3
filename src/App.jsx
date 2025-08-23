@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import ContactForm from "./components/form/ContactForm";
 import ContactList from "./components/list/ContactList";
@@ -12,8 +12,21 @@ const contactList = [
 ];
 
 function App() {
-  const [contacts, setContacts] = useState(contactList);
+  const [contacts, setContacts] = useState(() => {
+    const savedContacts = window.localStorage.getItem("saved-contacts");
+
+    if(savedContacts !== null) {
+       return JSON.parse(savedContacts);
+    }
+
+    return contactList;
+
+  });
   const [filter, setFilter] = useState('');
+
+  useEffect(() => {
+    window.localStorage.setItem("saved-contacts", JSON.stringify(contacts));
+  }, [contacts]) 
 
   const addContact = (newContact) => {
     setContacts((prevContacts) => {
